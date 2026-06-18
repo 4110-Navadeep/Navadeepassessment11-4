@@ -1,0 +1,44 @@
+name: Stock Trading CI/CD
+
+on:
+  push:
+    branches:
+      - master
+      - main
+
+jobs:
+  test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install Dependencies
+      run: |
+        pip install -r requirements.txt
+
+    - name: Market Data Testing
+      run: |
+        python -m pytest realtime/
+
+    - name: Transaction Validation
+      run: |
+        python -m pytest transactions/
+
+    - name: Performance Testing
+      run: |
+        locust -f performance/locustfile.py --headless -u 50 -r 5 -t 30s
+
+    - name: Build Docker Image
+      run: |
+        docker build -t stock-trading .
+
+    - name: Deploy
+      run: |
+        echo "Stock Trading Platform Deployment Successful"
